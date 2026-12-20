@@ -2003,3 +2003,33 @@ def test_backend_span_exporter_bounds_wide_mapping_normalization_work(monkeypatc
         assert measured_work[1] <= 3 * measured_work[0]
     finally:
         exporter.close()
+
+
+def test_timed_shutdown_cleans_up_processor_with_positional_only_timeout() -> None:
+    class Processor(TracingProcessor):
+        def __init__(self) -> None:
+            self.cleaned = False
+
+        def on_trace_start(self, trace: Any) -> None:
+            pass
+
+        def on_trace_end(self, trace: Any) -> None:
+            pass
+
+        def on_span_start(self, span: Any) -> None:
+            pass
+
+        def on_span_end(self, span: Any) -> None:
+            pass
+
+        def force_flush(self) -> None:
+            pass
+
+        def shutdown(self, timeout: float | None = None, /) -> None:
+            self.cleaned = True
+
+    processor = Processor()
+    provider = DefaultTraceProvider()
+    provider.set_processors([processor])
+    provider.shutdown(timeout=1.0)
+    assert processor.cleaned
