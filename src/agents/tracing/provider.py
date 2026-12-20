@@ -71,10 +71,12 @@ def _supports_shutdown_timeout(processor: TracingProcessor) -> bool:
     except (TypeError, ValueError):
         return False
 
+    timeout = parameters.get("timeout")
+    if timeout is not None and timeout.kind == Parameter.POSITIONAL_ONLY:
+        return False
     for parameter in parameters.values():
         if parameter.kind == Parameter.VAR_KEYWORD:
             return True
-    timeout = parameters.get("timeout")
     return timeout is not None and timeout.kind in (
         Parameter.POSITIONAL_OR_KEYWORD,
         Parameter.KEYWORD_ONLY,
