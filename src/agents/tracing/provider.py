@@ -74,7 +74,11 @@ def _supports_shutdown_timeout(processor: TracingProcessor) -> bool:
     for parameter in parameters.values():
         if parameter.kind == Parameter.VAR_KEYWORD:
             return True
-    return "timeout" in parameters
+    timeout = parameters.get("timeout")
+    return timeout is not None and timeout.kind in (
+        Parameter.POSITIONAL_OR_KEYWORD,
+        Parameter.KEYWORD_ONLY,
+    )
 
 
 def _is_noop_id(value: str | None) -> bool:
